@@ -1,0 +1,69 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": false,
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+    "settings": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "matches": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "leaderboard": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.child('balance').val() === root.child('users').child($uid).child('demoBalance').val() && newData.child('name').isString() && newData.child('name').val().length <= 40"
+      }
+    },
+    "users": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "displayName": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+        "email": { ".write": "auth != null && auth.uid === $uid" },
+        "createdAt": { ".write": "auth != null && auth.uid === $uid && !data.exists()" },
+        "lastActive": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.isNumber()" },
+        "demoBalance": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users').child($uid).child('blocked').val() !== true && ((!data.exists() && newData.val() === 500000) || (data.exists() && newData.val() < data.val()))",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        }
+      }
+    },
+    "predictions": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$pid": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('users').child($uid).child('blocked').val() !== true && root.child('settings/bettingOpen').val() !== false",
+          ".validate": "newData.child('status').val() === 'pending' && newData.child('stake').isNumber() && newData.child('stake').val() > 0"
+        }
+      }
+    },
+    "transactions": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$tid": { ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.child('type').val() === 'stake' && newData.child('amount').val() < 0" }
+      }
+    },
+    "activity": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$aid": { ".write": "auth != null && auth.uid === $uid && !data.exists()" }
+      }
+    }
+  }
+}
